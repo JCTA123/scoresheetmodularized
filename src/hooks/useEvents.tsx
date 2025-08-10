@@ -1,10 +1,9 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { getFirestore } from 'firebase/firestore';
-import { EventType } from '../types/event';
+import type { EventType } from '../types/events';
 import { firestore } from '../services/firestore';
-import { doc, onSnapshot, setDoc } from 'firebase/firestore';
+import { doc, onSnapshot, setDoc, type DocumentSnapshot } from 'firebase/firestore';
 
-// Simple events provider storing events under appConfig -> events
+// Simple events provider storing events under appConfig -> meta.events
 type EventsContextType = {
   events: EventType[];
   setEvents: (ev: EventType[]) => void;
@@ -14,26 +13,20 @@ type EventsContextType = {
 
 const EventsContext = createContext<EventsContextType | undefined>(undefined);
 
-export const EventsProvider: React.FC<{ children: React.ReactNode }> = ({
-  children,
-}) => {
+export const EventsProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [events, setEventsState] = useState<EventType[]>([]);
 
   useEffect(() => {
     const ref = doc(firestore, 'appConfig', 'meta');
-    const unsub = onSnapshot(ref, (snap) => {
-      const data = snap.data();
+    const unsub = onSnapshot(ref, (snap: DocumentSnapshot) => {
+      const data = snap.data() as { events?: EventType[] } | undefined;
       setEventsState(data?.events || []);
     });
     return () => unsub();
   }, []);
 
   const setEvents = async (ev: EventType[]) => {
-    await setDoc(
-      doc(firestore, 'appConfig', 'meta'),
-      { events: ev },
-      { merge: true }
-    );
+    await setDoc(doc(firestore, 'appConfig', 'meta'), { events: ev }, { merge: true });
     setEventsState(ev);
   };
 
@@ -61,9 +54,7 @@ export const EventsProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   return (
-    <EventsContext.Provider
-      value={{ events, setEvents, updateEvent, createEvent }}
-    >
+    <EventsContext.Provider value={{ events, setEvents, updateEvent, createEvent }}>
       {children}
     </EventsContext.Provider>
   );

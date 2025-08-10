@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { useEvents } from './useEvents';
-import { EventType } from '../types/event';
+import type { EventType } from '../types/events';
 
 export function useTwoPhaseGroups() {
   const { events } = useEvents();

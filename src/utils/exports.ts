@@ -1,6 +1,6 @@
 import jsPDF from 'jspdf';
 import 'jspdf-autotable';
-import { EventType } from '../types/event';
+import type { EventType } from '../types/event';
 import { calcAvg, calcTotalForJudge } from './calculations';
 
 export const exportOverallSummaryPDF = (events: EventType[]) => {
